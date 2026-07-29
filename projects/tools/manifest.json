@@ -1,0 +1,90 @@
+﻿{
+  "process_video": {
+    "description": "Decode video bytes into sampled BGR frames.",
+    "input_schema": {
+      "file_bytes": "bytes",
+      "target_fps": "integer",
+      "target_height": "integer"
+    },
+    "output_schema": {
+      "frames": "list of numpy arrays"
+    },
+    "handler": "tools.video_tool"
+  },
+  "extract_keypoints": {
+    "description": "Run MediaPipe pose detection on frames, returning landmark dicts.",
+    "input_schema": {
+      "frames": "list of numpy arrays"
+    },
+    "output_schema": {
+      "keypoints": "list of dict"
+    },
+    "handler": "tools.pose_tool"
+  },
+  "calculate_angle": {
+    "description": "Compute interior angle (degrees) between three points Aâ€‘Bâ€‘C.",
+    "input_schema": {
+      "point_a": "list/tuple of numbers",
+      "point_b": "list/tuple of numbers",
+      "point_c": "list/tuple of numbers"
+    },
+    "output_schema": {
+      "angle": "float"
+    },
+    "handler": "tools.angle_tool"
+  },
+  "is_low_confidence": {
+    "description": "Assess pose confidence based on visibility thresholds.",
+    "input_schema": {
+      "keypoints": "list of dict",
+      "min_average_visibility": "float",
+      "max_empty_frame_ratio": "float",
+      "max_low_visibility_ratio": "float"
+    },
+    "output_schema": {
+      "low_confidence": "bool"
+    },
+    "handler": "tools.confidence_tool"
+  },
+  "run_sprint_analysis": {
+    "description": "Execute sprintâ€‘specific biomechanics analysis on keypoints.",
+    "input_schema": {
+      "keypoints": "list of dict"
+    },
+    "output_schema": {
+      "analysis": {
+        "mode": "string",
+        "issues": "list of objects",
+        "feedback": "string"
+      }
+    },
+    "handler": "tools.sprint_tool"
+  },
+  "fallback_analysis": {
+    "description": "Fallback AI analysis when pose detection fails (Gemini stub).",
+    "input_schema": {
+      "frames": "list of numpy arrays",
+      "mode": "string"
+    },
+    "output_schema": {
+      "analysis": {
+        "mode": "string",
+        "used_fallback": "bool",
+        "issues": "list",
+        "feedback": "string"
+      }
+    },
+    "handler": "tools.fallback_tool"
+  },
+  "translate_to_natural_language": {
+    "description": "Convert structured JSON into userâ€‘friendly coaching prose using Groq (or fallback).",
+    "input_schema": {
+      "data": "dictionary",
+      "mode": "string"
+    },
+    "output_schema": {
+      "natural_language": "string"
+    },
+    "handler": "tools.llm_tool"
+  }
+}
